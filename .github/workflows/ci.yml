@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: build + tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install Python build/test dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Configure (CMake)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: C++ unit tests + pytest against the build tree
+        run: ctest --test-dir build --output-on-failure
+      - name: pip install and run pytest against the installed package
+        run: |
+          pip install . --no-build-isolation -v
+          python -m pytest -q
+      - name: Verification example
+        run: python examples/expanding_circle.py
+
+  sanitizers:
+    name: ASan + UBSan (C++ core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DTOPOTCAD_SANITIZE=ON -DTOPOTCAD_BUILD_PYTHON=OFF
+      - name: Build
+        run: cmake --build build-asan --parallel
+      - name: Test
+        run: ctest --test-dir build-asan --output-on-failure

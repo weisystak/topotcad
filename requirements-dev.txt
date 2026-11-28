@@ -1,0 +1,5 @@
+pybind11>=2.12
+numpy>=1.22
+pytest>=7
+matplotlib>=3.6
+scikit-build-core>=0.10

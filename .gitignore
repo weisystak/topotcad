@@ -1,0 +1,26 @@
+# build artefacts
+build/
+build-*/
+*.o
+*.a
+*.so
+*.pyd
+compile_commands.json
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+.pytest_cache/
+
+# simulation output
+examples/output/
+*.vtk
+*.vtu
+
+# editors
+.vscode/
+.idea/
+*.swp
